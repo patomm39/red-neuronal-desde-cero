@@ -7,8 +7,9 @@ def forward(entradas, pesos, sesgo):
     z = np.dot(entradas, pesos) + sesgo
     return sigmoide(z)
 
-entradas = np.array([1, 0])
-pesos = np.array([5, -0.3])
-sesgo = 0.1
+if __name__ == "__main__":
+    entradas = np.array([1, 0])
+    pesos = np.array([5, -0.3])
+    sesgo = 0.1
 
-print(forward(entradas, pesos, sesgo))
+    print(forward(entradas, pesos, sesgo))
