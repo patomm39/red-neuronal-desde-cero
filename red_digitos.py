@@ -23,3 +23,28 @@ W2 = rng.normal(0, 0.3, size=(32, 10))
 b2 = np.zeros(10)
 
 print("W1:", W1.shape, "W2:", W2.shape)
+
+tasa = 2.0
+n = len(X_ent)
+
+def precision(X_, y_):
+    S_ = forward(forward(X_, W1, b1), W2, b2)
+    return np.mean(S_.argmax(axis=1) == y_)
+
+for epoca in range(3000):
+    A = forward(X_ent, W1, b1)
+    S = forward(A, W2, b2)
+
+    error = S - Y_ent
+    delta_S = error * S * (1 - S)
+    delta_A = (delta_S @ W2.T) * A * (1 - A)
+
+    W2 = W2 - tasa * (A.T @ delta_S) / n
+    b2 = b2 - tasa * delta_S.mean(axis=0)
+    W1 = W1 - tasa * (X_ent.T @ delta_A) / n
+    b1 = b1 - tasa * delta_A.mean(axis=0)
+
+    if epoca % 300 == 0:
+        print("época", epoca, "precisión entrenamiento:", round(precision(X_ent, y_ent), 3))
+
+print("precisión en el examen (datos que nunca vio):", round(precision(X_test, y_test), 3))
