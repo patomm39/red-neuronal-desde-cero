@@ -31,6 +31,7 @@ def precision(X_, y_):
     S_ = forward(forward(X_, W1, b1), W2, b2)
     return np.mean(S_.argmax(axis=1) == y_)
 
+historial = []
 for epoca in range(3000):
     A = forward(X_ent, W1, b1)
     S = forward(A, W2, b2)
@@ -47,4 +48,22 @@ for epoca in range(3000):
     if epoca % 300 == 0:
         print("época", epoca, "precisión entrenamiento:", round(precision(X_ent, y_ent), 3))
 
+    if epoca % 100 == 0:
+        historial.append(precision(X_ent, y_ent))
+
 print("precisión en el examen (datos que nunca vio):", round(precision(X_test, y_test), 3))
+S_test = forward(forward(X_test, W1, b1), W2, b2)
+predichos = S_test.argmax(axis=1)
+fallos = np.where(predichos != y_test)[0]
+
+print("fallos:", len(fallos), "de", len(y_test))
+for i in fallos:
+    print("era un", y_test[i], "y la red dijo", predichos[i])
+
+import matplotlib.pyplot as plt
+
+plt.plot(range(0, 3000, 100), historial)
+plt.xlabel("época")
+plt.ylabel("precisión en entrenamiento")
+plt.title("Mi red aprendiendo dígitos")
+plt.savefig("precision.png")
